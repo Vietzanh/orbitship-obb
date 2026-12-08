@@ -1,0 +1,26 @@
+# Dữ liệu và kết quả train (lưu trên Google Drive, không đưa vào git)
+datasets/
+data/
+runs/
+weights/
+
+# Trọng số và mô hình đã export
+*.pt
+*.onnx
+*.engine
+*.tflite
+*_openvino_model/
+
+# Ảnh vệ tinh lớn
+*.tif
+*.tiff
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Claude Code: cấu hình cá nhân
+.claude/settings.local.json
