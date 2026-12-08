@@ -64,8 +64,15 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - Ultralytics hiểu mảng numpy là **BGR**. Ảnh 16-bit phải kéo dãn về 8-bit trước khi dự đoán.
 - Ảnh lớn: đọc theo cửa sổ bằng rasterio, đổi tọa độ hộp về ảnh gốc, gộp hộp trùng ở vùng overlap bằng IoU đa giác (shapely). Chiều dài theo mét chỉ đúng khi CRS tính bằng mét (UTM).
 
+## Đã xác minh ở Bước 0 (Colab, 2026-12-08)
+
+- Môi trường: `ultralytics` 8.4.230, torch 2.14.1 + CUDA 13.0, Python 3.13, Tesla T4. Colab có 2 CPU và 12,7 GB RAM.
+- `yolo26n-obb.pt`: ship = 1, harbor = 7. Checkpoint có `train_args`: `data=DOTAv1.yaml`, `imgsz=1024`, `epochs=100`, `batch=32`, `degrees=180`, `scale=0.9`, `flipud=0.5`, `fliplr=0.5`; được train bằng ultralytics 8.3.222.
+- Bản 8.4.230 có tham số `quantize` (dùng cho INT8 thay `int8`), `tile` và `tile_overlap`. Đọc docs/source trước khi dùng.
+- `xywhr`: góc `r` có thể âm và `w` có thể là cạnh ngắn. Luôn tính cạnh dài và hướng trục từ 4 góc.
+
 ## Rủi ro đã biết (ghi vào README)
 
-- Trọng số pretrained YOLO-OBB đã train trên DOTAv1, **có thể gồm cả tập val**. Khi đó E0/E1/E2 trên val có thể cao hơn thực tế, và E3 (HRSC2016) là bằng chứng tổng quát hóa quan trọng.
+- Trọng số pretrained YOLO-OBB đã train trên DOTAv1. `train_args` ghi `DOTAv1.yaml` (không phải bản trainval), nên nhiều khả năng **không** train trên val. Nhưng file yaml nằm trên máy của người train và có thể đã bị sửa, nên chưa chắc chắn. Nếu val đã bị học, E0/E1/E2 trên val sẽ cao hơn thực tế; E3 (HRSC2016) hoặc nộp kết quả lên server test DOTA là cách kiểm chứng độc lập.
 - Giấy phép: DOTA chỉ dùng cho học thuật; Ultralytics theo AGPL-3.0.
 - Domain gap (ảnh Google Earth vs cảm biến thật); Sentinel-2 (GSD 10 m) quá thô cho tàu nhỏ.
