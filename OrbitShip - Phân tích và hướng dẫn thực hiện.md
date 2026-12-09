@@ -34,7 +34,7 @@
 | **Bài toán** | Từ ảnh vệ tinh quang học, tìm tất cả các tàu, khoanh mỗi tàu bằng **hộp chữ nhật xoay (OBB)**, rồi trả về vị trí địa lý, kích thước ước lượng và hướng trục tàu. |
 | **Vì sao quan trọng** | Giám sát chủ quyền biển, chống đánh bắt bất hợp pháp (IUU), logistics cảng. Vệ tinh chụp nhiều hơn khả năng tải xuống, nên xử lý ngay trên vệ tinh (on-board) giúp chỉ gửi về những gì có giá trị. |
 | **Mục đích** | (1) Có một detector tàu OBB chạy được; (2) chứng minh bằng số đo rằng nó đủ nhẹ cho phần cứng biên (edge); (3) có demo trực quan và câu chuyện gắn với nhu cầu của VinSPACE. |
-| **Dataset chính** | DOTA v1.0 (lớp `ship`, `harbor`). Tùy chọn: HRSC2016, ShipRSImageNet. Mở rộng SAR: SSDD, HRSID, xView3-SAR. |
+| **Dataset chính** | **DOTA v1.5** (cùng ảnh với v1.0, nhãn đầy đủ hơn; lớp `ship`, `harbor`). Tùy chọn: HRSC2016, ShipRSImageNet. Mở rộng: FAIR1M (tàu cá châu Á); SAR: SSDD, HRSID, xView3-SAR. |
 | **Mô hình** | Ultralytics **YOLO26-OBB** (mới nhất, hướng tới edge) hoặc YOLO11-OBB (như trong cẩm nang); bản `n` và `s`. |
 | **Input** | Ảnh vệ tinh RGB (ảnh thường hoặc GeoTIFF lớn), cắt thành tile 1024×1024. |
 | **Output** | Danh sách tàu (4 góc OBB, độ tin cậy, kinh/vĩ độ, chiều dài, hướng trục); file bản đồ GeoJSON; ảnh vẽ OBB; bảng benchmark. |
@@ -150,7 +150,7 @@ Vệ tinh chỉ liên lạc với trạm mặt đất trong những khoảng ng�
 - **Hộp xoay (OBB):** hai cách biểu diễn tương đương:
   - **tâm, rộng, cao, góc** (`xywhr`);
   - **4 góc** (8 số). Đây là định dạng nhãn của DOTA.
-- **Vì sao OBB cho tàu:** tàu dài và hẹp (tỉ lệ khoảng 5:1 đến 8:1). Khi tàu nằm chéo, hộp thẳng chứa đầy nước hoặc tàu bên cạnh; ở cảng đông, hộp thẳng chồng nhau nên bị xóa nhầm.
+- **Vì sao OBB cho tàu:** tàu dài và hẹp. Tàu hàng lớn có tỉ lệ dài/rộng khoảng 5:1 đến 8:1; trong DOTA, phần lớn là thuyền nhỏ và du thuyền, tỉ lệ trung vị đo được là 2,8:1 (Bước 1). Khi tàu nằm chéo, hộp thẳng chứa đầy nước hoặc tàu bên cạnh; ở cảng đông, hộp thẳng chồng nhau nên bị xóa nhầm.
 - **Vấn đề biên góc:** góc là đại lượng tuần hoàn, nên 89° và −89° gần như cùng một hộp nhưng khác xa về số. Nếu bắt mô hình học góc trực tiếp, nó bị phạt oan. Giải pháp hiện đại là coi hộp như một **phân phối Gauss 2D** và đo khoảng cách giữa hai phân phối (**ProbIoU**, KLD, GWD). YOLO OBB dùng ProbIoU.
 - **Hướng trục ≠ hướng đi:** OBB chỉ cho biết **trục dọc** của tàu, không biết mũi ở đầu nào (sai lệch 180°). Hãy chủ động nói điều này khi phỏng vấn.
 - **Cần hiểu đến đâu:** vẽ tay được OBB từ tâm, kích thước và góc; giải thích vấn đề biên góc.
@@ -226,7 +226,8 @@ Một thư mục cho cấu hình dataset, một cho các script theo thứ tự 
 
 | Dataset | Loại ảnh | Quy mô | Nhãn | Dùng để |
 |---|---|---|---|---|
-| **DOTA v1.0** | Quang học (Google Earth, GF-2, JL-1) | 2.806 ảnh, 188.282 đối tượng, 15 lớp; train 1.411 / val 458 / test 937 | OBB | **Dataset chính**, Ultralytics hỗ trợ sẵn |
+| **DOTA v1.0** | Quang học (Google Earth, GF-2, JL-1) | 2.806 ảnh, 188.282 đối tượng, 15 lớp; train 1.411 / val 458 / test 937 | OBB | Mốc so sánh (model pretrained của Ultralytics train trên bản này) |
+| **DOTA v1.5** | Như v1.0 (cùng ảnh, cùng chia tập) | Khoảng 403 nghìn đối tượng, 16 lớp (thêm `container crane`) | OBB | **Dataset chính**, Ultralytics hỗ trợ sẵn (`DOTAv1.5.yaml`) |
 | **HRSC2016** | Quang học, 6 cảng | ~1.061 ảnh, ~2.976 tàu | OBB, có loại tàu | Benchmark tàu kinh điển để so với paper |
 | **ShipRSImageNet** | Quang học | ~3.435 ảnh, ~17.573 tàu, tới 50 loại | HBB + OBB | Mở rộng sang phân loại loại tàu |
 | **SSDD** | SAR | ~1.160 ảnh, ~2.456 tàu | Hộp thẳng (có bản xoay) | Mở rộng SAR, nhỏ, dễ bắt đầu |
@@ -236,13 +237,20 @@ Một thư mục cho cấu hình dataset, một cho các script theo thứ tự 
 
 > Số liệu của HRSC2016, ShipRSImageNet, SSDD, HRSID là con số hay được trích dẫn trong paper. Kiểm tra lại trên trang gốc trước khi đưa vào slide.
 
-### 5.2 Vì sao chọn DOTA v1.0 và 3 điều cần nhớ
+### 5.2 Vì sao chọn DOTA (bản v1.5) và 4 điều cần nhớ
 
 - Ultralytics tự tải và chuyển định dạng DOTA (khoảng 2 GB), tiết kiệm nhiều công.
 - Có cả `ship` và `harbor`, nhiều cảnh cảng đông — vừa khó vừa tốt để phân tích.
 - **Điều cần nhớ 1 — Giấy phép:** DOTA **chỉ dùng cho học thuật, cấm thương mại**. Ghi rõ trong README; đây là điểm cộng khi phỏng vấn ở công ty.
 - **Điều cần nhớ 2 — Tập test không có nhãn công khai:** muốn đánh giá trên test phải nộp lên server của DOTA. Vì vậy project **dùng tập val để đánh giá**.
 - **Điều cần nhớ 3 — Mô hình pretrained đã học DOTA:** xem §7.2.
+- **Điều cần nhớ 4 — Dùng DOTA v1.5 thay v1.0 (đã chốt sau Bước 1):** v1.5 dùng **cùng ảnh** với v1.0, chỉ gán nhãn thêm những tàu v1.0 bỏ sót. Kết quả đối chiếu từng tàu ở notebook 01 (mục 10.4b), tập val:
+  - v1.5 có 10.765 tàu so với 8.960; **1.766 tàu mới**, chỉ 9 tàu của v1.0 bị bỏ.
+  - Tàu dưới 20 px tăng từ 59 lên 456 (đủ để đo recall tàu nhỏ); dưới 10 px vẫn chỉ 47.
+  - **v1.0 bỏ sót khoảng 15% tàu cỡ 20–60 px.** Với v1.0, model phát hiện đúng những tàu này sẽ bị tính là báo nhầm.
+  - Kiểm tra bằng mắt 16 tàu mới: phần lớn là tàu thật; vài nhãn đáng ngờ (ví dụ P0801: có thể là ô tô trong bãi đỗ).
+
+  Hệ quả: E0 đánh giá trên val của **cả v1.0 và v1.5** (giữ mốc so sánh với số của Ultralytics; chênh lệch precision đo tác động của nhãn thiếu); giả thuyết của E1 trở thành *train với nhãn đầy đủ hơn, có thêm tàu nhỏ, có cải thiện recall tàu nhỏ và giảm báo nhầm không?*
 
 ### 5.3 Chiến lược tiền xử lý (phần bạn cần quyết định, AI chỉ thực thi)
 
@@ -293,8 +301,8 @@ Trọng số pretrained của YOLO-OBB vốn được train trên DOTAv1 (đã c
 
 | Mã | Thí nghiệm | Trả lời câu hỏi |
 |---|---|---|
-| **E0** | Đánh giá mô hình pretrained 15 lớp, chỉ đọc kết quả lớp ship | Mốc tham chiếu |
-| **E1** | Chuyên biệt hóa thành mô hình chỉ ship (+harbor), có tile "không có tàu", bản n | Chuyên biệt hóa có giúp AP hoặc giảm báo nhầm không? |
+| **E0** | Đánh giá mô hình pretrained 15 lớp (train trên v1.0) trên val của **v1.0 và v1.5**, chỉ đọc kết quả lớp ship | Mốc tham chiếu; chênh lệch giữa hai bản val đo tác động của nhãn thiếu |
+| **E1** | Chuyên biệt hóa thành mô hình chỉ ship (+harbor) trên **v1.5**, có tile "không có tàu", bản n | Nhãn đầy đủ hơn (thêm tàu nhỏ, bớt nhãn thiếu) và chuyên biệt hóa có tăng recall tàu nhỏ, giảm báo nhầm không? |
 | **E2** | Như E1 với bản s | Đánh đổi kích thước ↔ độ chính xác |
 | **E3** (tùy chọn) | Đánh giá mô hình E1 trên HRSC2016 mà không train thêm | Khả năng tổng quát hóa sang dataset khác |
 | **E4** | E1/E2 sau khi nén FP16 / INT8 | Nén làm mất bao nhiêu? |
@@ -304,7 +312,7 @@ Trọng số pretrained của YOLO-OBB vốn được train trên DOTAv1 (đã c
 ### 7.3 Lựa chọn huấn luyện quan trọng (bạn quyết, AI thực thi)
 
 - **Kích thước ảnh 1024**, bằng kích thước tile. Giảm xuống 640 sẽ làm mất tàu nhỏ.
-- **Augmentation:** ảnh nhìn từ trên xuống nên **xoay mọi góc và lật dọc đều hợp lý**. Điều này khác ảnh thường, nơi lật dọc người hay ô tô là vô lý.
+- **Augmentation:** ảnh nhìn từ trên xuống nên **xoay mọi góc và lật dọc đều hợp lý**. Điều này khác ảnh thường, nơi lật dọc người hay ô tô là vô lý. Checkpoint `yolo26n-obb.pt` cho thấy Ultralytics đã train với `degrees=180`, `flipud=0.5`, `fliplr=0.5`, `scale=0.9`; mặc định của Ultralytics thì tắt xoay và lật dọc, nên phải đặt các tham số này một cách tường minh.
 - **50–100 epoch** có dừng sớm khi không cải thiện; Colab T4 đủ dùng với bản n và s.
 - **Lưu kết quả lên Google Drive** để không mất khi Colab ngắt.
 - Cố định **seed** để kết quả lặp lại được.
@@ -319,12 +327,13 @@ Trọng số pretrained của YOLO-OBB vốn được train trên DOTAv1 (đã c
 
 | Thí nghiệm | Model | AP50 ship | AP50-95 ship | Precision | Recall |
 |---|---|---|---|---|---|
-| E0 | n pretrained | | | | |
+| E0 | n pretrained, val v1.0 | | | | |
+| E0 | n pretrained, val v1.5 | | | | |
 | E1 | n chuyên ship | | | | |
 | E2 | s chuyên ship | | | | |
 | E3 | E1 trên HRSC2016 | | | | |
 
-Nên có thêm: **recall theo kích thước tàu** (nhỏ / vừa / lớn) và **5 ví dụ báo nhầm + 5 ví dụ bỏ sót** kèm chú thích nguyên nhân.
+Nên có thêm: **recall theo kích thước tàu** (nhỏ / vừa / lớn) và **5 ví dụ báo nhầm + 5 ví dụ bỏ sót** kèm chú thích nguyên nhân. Mỗi nhóm kích thước luôn ghi kèm số tàu `n`. Trên val của DOTA v1.5: dưới 20 px có 456 tàu, trong đó chỉ 47 tàu dưới 10 px (v1.0 chỉ có 59 tàu dưới 20 px, quá ít để đo).
 
 **(B) Hiệu năng edge** — mỗi lần 1 tile, có khởi động, đo khoảng 100 lần.
 
@@ -369,7 +378,7 @@ Nên có thêm: **recall theo kích thước tàu** (nhỏ / vừa / lớn) và 
 7. **Dùng git, commit sau mỗi bước chạy được** để quay lại khi AI làm hỏng.
 
 > Mẫu mở đầu cho mọi phiên chat với AI:
-> *"Tôi đang làm project phát hiện tàu từ ảnh vệ tinh bằng Ultralytics YOLO26-OBB trên dataset DOTA v1.0, chạy trên Google Colab (GPU T4). Repo có bố cục: … Tôi cần làm bước sau: …"*
+> *"Tôi đang làm project phát hiện tàu từ ảnh vệ tinh bằng Ultralytics YOLO26-OBB trên dataset DOTA v1.5, chạy trên Google Colab (GPU T4). Repo có bố cục: … Tôi cần làm bước sau: …"*
 
 ---
 
@@ -378,28 +387,29 @@ Nên có thêm: **recall theo kích thước tàu** (nhỏ / vừa / lớn) và 
 - **Mục tiêu:** chạy được mô hình YOLO-OBB pretrained trên một ảnh có tàu, và hiểu output trông thế nào.
 - **Prompt gợi ý:** *"Tạo notebook Colab: cài ultralytics, mount Google Drive, tải yolo26n-obb, chạy dự đoán trên một ảnh có tàu, lưu ảnh kết quả, in ra tâm, kích thước, góc và độ tin cậy của 5 hộp đầu tiên. Sau đó train thử 3 epoch trên dataset mẫu dota8 để kiểm tra môi trường."*
 - **Kiểm tra:** ảnh kết quả có hộp xoay ôm sát tàu; bạn đọc được các con số tâm, rộng, cao, góc.
-- **Bẫy:** cạnh "rộng" trong output có thể là cạnh ngắn hơn. Khi tính chiều dài tàu, luôn lấy cạnh **dài hơn**.
+- **Bẫy:** cạnh "rộng" trong output có thể là cạnh ngắn hơn, và góc `r` có thể âm (đã gặp ở ultralytics 8.4.230). Khi tính chiều dài và hướng trục, luôn tính từ **4 góc** và lấy cạnh **dài hơn**, không giả định khoảng giá trị của góc.
 
 ### Bước 1 — Tải và khám phá dữ liệu (nửa ngày)
 
 - **Mục tiêu:** có DOTA v1.0 trên Drive và hiểu lớp ship qua số liệu.
 - **Prompt gợi ý:** *"Tải DOTA v1.0 qua cấu hình DOTAv1.yaml của Ultralytics. Viết script thống kê lớp ship (chỉ số lớp 1) trong tập train: tổng số tàu, số ảnh có tàu, phân bố chiều dài cạnh dài (pixel), phân bố góc trục, số tàu mỗi ảnh. Vẽ 3 histogram và lưu vào thư mục results/figures."*
 - **Kiểm tra:** con số hợp lý (hàng chục nghìn tàu); tự mở 10–20 ảnh có tàu để nhìn cảng đông, tàu nhỏ, tàu sát cầu cảng.
-- **Ghi lại cho README:** "X% tàu có chiều dài dưới 20 pixel", "góc phân bố đều mọi hướng". Đây là bằng chứng cho việc dùng OBB và độ phân giải cao.
+- **Ghi lại cho README:** phân bố chiều dài (pixel), hướng trục và tỉ lệ dài/rộng. Hướng trục trải khắp mọi góc là bằng chứng cho việc dùng OBB.
+- **Kết quả thực tế (đã chạy):** DOTA v1.0 **không gán nhãn tàu dưới khoảng 10 px**; dưới 20 px chỉ có 3,7% (train) và 0,7% (val); trung vị khoảng 42 px. Vì vậy README không nên lập luận "phần lớn tàu rất nhỏ", mà nêu thẳng: dataset gần như không có tàu nhỏ, nên model chưa từng học tàu cỡ tàu cá nhỏ ở GSD 1 m trở lên (xem §10.5 và §11). Phân bố tàu cũng rất lệch: một ảnh val chứa khoảng 15% số tàu của cả tập val. So sánh với DOTA v1.5 (notebook 01 mục 10) dẫn tới quyết định đổi dataset chính sang v1.5 (§5.2).
 
 ### Bước 2 — Cắt tile và lọc lớp (nửa ngày)
 
 - **Mục tiêu:** tạo dataset tile 1024 chỉ có ship (và harbor).
-- **Prompt gợi ý:** *"Dùng công cụ split_dota của Ultralytics cắt train và val thành tile 1024 với gap 200, tỉ lệ 1.0. Sau đó tạo dataset mới chỉ giữ lớp ship (đổi thành lớp 0) và harbor (lớp 1). Với train, giữ thêm tile không có tàu bằng khoảng 15% số tile có tàu; với val, giữ toàn bộ tile. Tạo file cấu hình dataset. In ra số tile và số tàu mỗi tập."*
+- **Prompt gợi ý:** *"Dùng công cụ split_dota của Ultralytics cắt train và val **của DOTA v1.5** thành tile 1024 với gap 200, tỉ lệ 1.0. Cắt thêm val của DOTA v1.0 (cho E0). Sau đó tạo dataset mới từ v1.5 chỉ giữ lớp ship (đổi thành lớp 0) và harbor (lớp 1). Với train, giữ thêm tile không có tàu bằng khoảng 15% số tile có tàu; với val, giữ toàn bộ tile. Tạo file cấu hình dataset. In ra số tile và số tàu mỗi tập."*
 - **Kiểm tra (bắt buộc):** nhờ AI viết đoạn vẽ lại nhãn lên 10 tile ngẫu nhiên, rồi tự nhìn xem đa giác có ôm đúng tàu không. Đây là chỗ hay sai nhất.
 - **Bẫy:** đường dẫn trong file cấu hình phải đúng với Drive; ảnh có thể là `.png` hoặc `.jpg`.
 
 ### Bước 3 — Baseline E0 (vài giờ)
 
 - **Mục tiêu:** có mốc so sánh trên đúng các tile val đã cắt.
-- **Prompt gợi ý:** *"Đánh giá yolo26n-obb pretrained (15 lớp) trên tập val đã cắt tile (đủ 15 lớp, chưa lọc), ảnh 1024. Lưu bảng kết quả từng lớp ra CSV."*
+- **Prompt gợi ý:** *"Đánh giá yolo26n-obb pretrained (15 lớp) trên tập val đã cắt tile (đủ lớp, chưa lọc) của DOTA v1.0 và của DOTA v1.5, ảnh 1024. Với v1.5 (16 lớp), bỏ nhãn `container crane` và kiểm tra thứ tự 15 lớp đầu trùng với model. Lưu bảng kết quả từng lớp ra CSV."*
 - **Kiểm tra:** tìm dòng `ship` (và `harbor`) trong bảng rồi chép vào bảng (A).
-- **Lưu ý:** mô hình 15 lớp không đánh giá trực tiếp được trên dataset 2 lớp, nên mới phải dùng bản val đủ 15 lớp.
+- **Lưu ý:** mô hình 15 lớp không đánh giá trực tiếp được trên dataset 2 lớp, nên mới phải dùng bản val đủ lớp. Nếu precision trên val v1.5 cao hơn v1.0, một phần "báo nhầm" trên v1.0 thật ra là tàu bị thiếu nhãn.
 
 ### Bước 4 — Huấn luyện E1, E2 (khoảng 1 ngày, chủ yếu chờ GPU)
 
@@ -475,6 +485,35 @@ Tàu phát hiện trên ảnh (vị trí, thời điểm chụp) → tìm tín h
 
 Phân loại loại tàu (ShipRSImageNet); QAT để INT8 ít tụt độ chính xác hơn; bộ lọc hai tầng (một mô hình siêu nhỏ chỉ trả lời "tile có tàu không" trước khi chạy detector) để tiết kiệm năng lượng.
 
+### 10.5 Dữ liệu sát với tàu cá Việt Nam
+
+**Vấn đề:** tàu trong DOTA chủ yếu là du thuyền và thuyền ở bến (Mỹ, châu Âu, Trung Quốc). Đội tàu cá Việt Nam khác cả về **kích thước** lẫn **hình thái** (vỏ gỗ, sơn màu, đậu dày đặc ở cửa sông và cảng cá).
+
+- **Kích thước:** theo Tổng cục Thống kê (01/12/2023), cả nước có 83.740 tàu cá; nhóm 6–12 m chiếm 51,7%, nhóm 12–15 m chiếm 17,3%, phần còn lại khoảng 31% (cần xác minh tổng có gồm tàu dưới 6 m không, và ghi nguồn đầy đủ). Đổi sang pixel:
+
+  | Nhóm tàu | GSD 0,5 m | GSD 1 m | GSD 2 m |
+  |---|---|---|---|
+  | 6–12 m (52%) | 12–24 px | 6–12 px | 3–6 px |
+  | 12–15 m (17%) | 24–30 px | 12–15 px | 6–7,5 px |
+  | ≥ 15 m (31%) | ≥ 30 px | ≥ 15 px | ≥ 7,5 px |
+
+  DOTA v1.0 không có nhãn tàu dưới khoảng 10 px, nên ở GSD 1 m hơn nửa đội tàu cá Việt Nam rơi vào vùng model chưa từng học.
+
+**Dữ liệu có thể dùng** (đã tìm, chưa có dataset công khai nào riêng cho tàu cá Đông Nam Á):
+
+| Dataset | Giúp gì | Lưu ý |
+|---|---|---|
+| **DOTA v1.5** | Cùng ảnh với v1.0, bổ sung nhãn vật thể rất nhỏ (dưới khoảng 10 px) và lớp `container crane`; Ultralytics có `DOTAv1.5.yaml` | Giải quyết vấn đề **kích thước**, không giải quyết **hình thái**. **Đã chọn làm dataset chính** (xem §5.2) |
+| **FAIR1M** | Ảnh Gaofen-2 / Google Earth ven biển Trung Quốc, GSD khoảng 0,3–0,8 m, OBB, có lớp riêng **Fishing Boat** và Motorboat | Gần hình thái tàu cá châu Á nhất (giả thuyết, cần tự xem ảnh). Bản đầy đủ cần đăng ký trên trang Gaofen Challenge; giấy phép chưa xác nhận; nhãn XML phải tự chuyển định dạng |
+| **ShipRSImageNet** | Có lớp Fishing Vessel, OBB, ảnh WorldView-3 0,3 m | Số tàu cá nhiều khả năng ít (17,5 nghìn tàu chia cho 50 lớp) |
+
+**Cách làm nếu chọn hướng này:**
+1. **E3':** đánh giá model E1 (train trên DOTA) trên lớp Fishing Boat của FAIR1M, không train thêm. Trả lời câu hỏi "model học trên DOTA phát hiện tàu cá châu Á tốt đến đâu?". Có thể thay cho E3 (HRSC2016), vì HRSC2016 chủ yếu là tàu lớn.
+2. **E5 (nếu còn thời gian):** fine-tune thêm với tàu cá FAIR1M, đo khoảng cách miền thu hẹp bao nhiêu, nhất là recall nhóm tàu dưới 20 px.
+3. **Phép thử thực tế:** tự gán nhãn 20–50 ảnh cảng cá Việt Nam độ phân giải cao (chú ý giấy phép nguồn ảnh).
+
+**Vì sao không thay DOTA làm dataset chính:** Ultralytics không hỗ trợ sẵn FAIR1M (tốn thêm khoảng 1 ngày cho chuyển định dạng, cắt tile, kiểm tra nhãn); mất mốc so sánh với model pretrained, bảng số của Ultralytics và server đánh giá DOTA; việc tải bản đầy đủ chưa chắc chắn.
+
 ---
 
 ## 11. Hạn chế và rủi ro
@@ -488,6 +527,10 @@ Phân loại loại tàu (ShipRSImageNet); QAT để INT8 ít tụt độ chính
 | Hướng trục ≠ hướng đi | Không phân biệt mũi/đuôi | Dùng vệt sóng hoặc AIS |
 | Mây | Quang học không thấy dưới mây | SAR |
 | Giấy phép | DOTA chỉ dùng học thuật; Ultralytics AGPL-3.0 | Dữ liệu và license riêng nếu thương mại hóa |
+| Không có nhãn tàu nhỏ | DOTA v1.0 không gán nhãn tàu dưới khoảng 10 px; model chưa học, và val không đo được tàu cỡ này | Đã chuyển sang DOTA v1.5 (§5.2), nhưng v1.5 cũng chỉ có 47 tàu dưới 10 px ở val; nêu rõ phạm vi GSD áp dụng |
+| Khác loại tàu | DOTA chủ yếu là du thuyền, thuyền ở bến; khác tàu cá vỏ gỗ của Việt Nam | Đánh giá trên FAIR1M Fishing Boat, dữ liệu đích (§10.5) |
+| Nhiễu nhãn | Có thuyền nhỏ không được gán nhãn; tàu trên cạn (bãi đỗ) vẫn gán `ship` | Khi phân tích lỗi, tách "báo nhầm thật" và "nhãn thiếu" |
+| Val bị vài ảnh chi phối | Một ảnh val chứa khoảng 15% số tàu của cả tập val | Báo thêm kết quả theo từng ảnh hoặc loại bỏ ảnh đó để so sánh |
 
 > Người phỏng vấn đánh giá cao ứng viên **tự nói ra giới hạn** hơn là ứng viên chỉ khoe số đẹp.
 
@@ -520,6 +563,7 @@ Phân loại loại tàu (ShipRSImageNet); QAT để INT8 ít tụt độ chính
 12. **Phần nào bạn tự quyết định, phần nào AI làm?** → Trả lời thẳng: bạn thiết kế thí nghiệm, chọn dữ liệu, cách đánh giá và phân tích lỗi; AI hỗ trợ viết code; bạn kiểm tra kết quả bằng cách nào (vẽ lại nhãn, đối chiếu bản đồ…).
 13. **Bạn đã phát hiện lỗi nào trong code AI viết?** → Chuẩn bị sẵn 1–2 ví dụ thật trong quá trình làm (ví dụ tọa độ lệch, nhãn sai lớp). Câu chuyện này cho thấy bạn làm chủ được công cụ.
 14. **Nếu có thêm 1 tháng?** → Dữ liệu đích, SAR, QAT, đo trên phần cứng thật có đo công suất, ghép AIS thật.
+15. **Model này dùng được cho tàu cá Việt Nam không?** → Trả lời bằng phép đổi mét sang pixel ở §10.5: phụ thuộc GSD của cảm biến; DOTA gần như không có tàu dưới 10 px (kể cả v1.5) và chủ yếu là du thuyền; hướng xử lý là FAIR1M Fishing Boat và dữ liệu đích.
 
 ---
 
@@ -546,7 +590,7 @@ Phân loại loại tàu (ShipRSImageNet); QAT để INT8 ít tụt độ chính
 - [ ] 1–2 câu chuyện về lỗi bạn tìm ra trong code AI
 
 **Mở rộng (chọn 1)**
-- [ ] SAR · [ ] Bảo mật / SEU · [ ] Đánh giá chéo HRSC2016
+- [ ] SAR · [ ] Bảo mật / SEU · [ ] Đánh giá chéo HRSC2016 · [ ] Tàu cá kiểu Việt Nam (FAIR1M, §10.5)
 
 ---
 

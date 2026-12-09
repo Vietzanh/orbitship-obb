@@ -1,0 +1,16 @@
+class,train,val
+ship,28068,8960
+small vehicle,26126,5438
+large vehicle,16969,4387
+plane,8055,2531
+harbor,5983,2090
+storage tank,5029,2888
+tennis court,2367,760
+bridge,2047,464
+swimming pool,1736,440
+helicopter,630,73
+basketball court,515,132
+baseball diamond,415,214
+roundabout,399,179
+soccer ball field,326,153
+ground track field,325,144

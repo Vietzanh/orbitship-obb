@@ -64,12 +64,33 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - Ultralytics hiểu mảng numpy là **BGR**. Ảnh 16-bit phải kéo dãn về 8-bit trước khi dự đoán.
 - Ảnh lớn: đọc theo cửa sổ bằng rasterio, đổi tọa độ hộp về ảnh gốc, gộp hộp trùng ở vùng overlap bằng IoU đa giác (shapely). Chiều dài theo mét chỉ đúng khi CRS tính bằng mét (UTM).
 
+## Quyết định đã chốt
+
+- **Dataset chính: DOTA v1.5** (chốt 2026-12-09, sau notebook 01 mục 10). Cùng ảnh với v1.0, chỉ thêm nhãn cho tàu v1.0 bỏ sót. Train E1/E2 trên v1.5.
+- **DOTA v1.0 chỉ dùng cho E0** (model pretrained train trên v1.0): E0 đánh giá trên val đã cắt tile của **cả v1.0 và v1.5**. Bước 2 vì vậy cắt train+val của v1.5 và val của v1.0.
+- Đánh giá E0 trên v1.5 (16 lớp) bằng model 15 lớp: bỏ nhãn `container crane`, kiểm tra thứ tự 15 lớp đầu trùng với model.
+- Thí nghiệm E0–E4 theo §7.2 (E3 = HRSC2016).
+- **FAIR1M Fishing Boat, ShipRSImageNet** là **hướng mở rộng** ở §10.5, chỉ làm sau khi xong bản cốt lõi.
+- Recall theo kích thước: nhóm dưới 20 / 20–60 / trên 60 px, luôn kèm số tàu `n` (v1.5 val: 456 tàu dưới 20 px, 47 dưới 10 px).
+
 ## Đã xác minh ở Bước 0 (Colab, 2026-12-08)
 
 - Môi trường: `ultralytics` 8.4.230, torch 2.14.1 + CUDA 13.0, Python 3.13, Tesla T4. Colab có 2 CPU và 12,7 GB RAM.
 - `yolo26n-obb.pt`: ship = 1, harbor = 7. Checkpoint có `train_args`: `data=DOTAv1.yaml`, `imgsz=1024`, `epochs=100`, `batch=32`, `degrees=180`, `scale=0.9`, `flipud=0.5`, `fliplr=0.5`; được train bằng ultralytics 8.3.222.
 - Bản 8.4.230 có tham số `quantize` (dùng cho INT8 thay `int8`), `tile` và `tile_overlap`. Đọc docs/source trước khi dùng.
 - `xywhr`: góc `r` có thể âm và `w` có thể là cạnh ngắn. Luôn tính cạnh dài và hướng trục từ 4 góc.
+
+## Đã xác minh ở Bước 1 (dữ liệu DOTA v1.0 của Ultralytics)
+
+- `DOTAv1.yaml` trong gói: `train: images/train`, `val: images/val`. Zip 1,99 GB, lưu tại `MyDrive/orbitship/data/DOTAv1.zip`, giải nén ra `/content/datasets/DOTAv1`.
+- Ảnh là `.jpg` (train 1.411, val 458, test 937). Nhãn YOLO-OBB chuẩn hóa [0, 1] ở `labels/{train,val}`. Nhãn gốc DOTA (có dòng `gsd:` và cờ `difficult`) ở `labels/{train,val}_original`.
+- Ship: 28.068 (train) và 8.960 (val), là lớp đông nhất. Cạnh dài trung vị khoảng 42 px; **không có tàu dưới 10 px** (v1.0 không gán nhãn vật thể rất nhỏ); dưới 20 px chỉ có 3,7% (train) và 0,7% (val). Tỉ lệ dài/rộng trung vị 2,8.
+- Phân bố tàu rất lệch: 23% số ảnh có tàu; một ảnh val chứa 1.315/8.960 tàu (~15%).
+- Nhãn YOLO của Ultralytics **giữ cả tàu `difficult`** (583 ở train, 99 ở val), nên AP tự đo không so trực tiếp được với chuẩn DOTA.
+- GSD có ở 432/434 ảnh có tàu, trung vị 0,27 m. Chiều dài tàu v1.0: trung vị 10,4 m (p10 7,0 m, p90 18,9 m); 6–12 m chiếm 62%.
+- Đỉnh góc 0°: do vài bến du thuyền có cầu tàu song song trục ảnh (5 ảnh chiếm 67%), không phải lỗi nhãn.
+- DOTA v1.5 (`DOTAv1.5.yaml`): cùng 1.411/458 ảnh, 16 lớp (thêm `container crane`), ship vẫn = 1. Ship: 32.973 (train) và 10.765 (val). Tàu dưới 20 px ở val tăng từ 59 lên 456; dưới 10 px chỉ 47. Zip ở `MyDrive/orbitship/data/DOTAv1.5.zip`, giải nén ra `/content/datasets/dota15/DOTAv1.5`.
+- Đối chiếu từng tàu (val): v1.5 có 1.766 tàu mới, chỉ bỏ 9 tàu của v1.0. **v1.0 bỏ sót khoảng 15% tàu 20–60 px.** Nhãn v1.5 cũng có nhiễu (P0801: có thể là ô tô bị gán `ship`).
 
 ## Rủi ro đã biết (ghi vào README)
 
