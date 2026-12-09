@@ -1,0 +1,3 @@
+dataset,max vật thể/tile,max ship/tile,tile > 300 vật thể,tile > 1000 vật thể,ship trong tile > 300 vật thể,tổng ship
+e0_val_v10,616,498,15,0,3845,18537
+e0_val_v15,2307,513,61,5,5857,21784

@@ -107,6 +107,15 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - Số ship sau cắt tile **tính cả bản trùng do overlap**: 67.098 (train), 21.784 (val v1.5), 18.537 (val v1.0), khoảng gấp 2 số tàu trên ảnh gốc. Metric ở mức tile đếm trùng; `n` theo kích thước phải lấy từ chính lần đánh giá.
 - `tar` 2,21 GB; cắt tile mất khoảng 5 phút trên Colab.
 
+## Đã xác minh ở Bước 3 (E0, 2026-12-09)
+
+- **`max_det`:** ở 8.4.230, nếu không truyền thì val tự nâng giới hạn lên số vật thể lớn nhất trong một tile; truyền tường minh thì giữ nguyên. Đặt 300 làm AP50 ship giảm 0,065 (v1.0) và 0,058 (v1.5). **Mọi lần val (E0–E2) dùng `max_det=1000`.** Một tile chứa tối đa 513 ship. 5 tile có hơn 1000 vật thể đều là bãi xe (P2689) và không có tàu.
+- YOLO26 là model end-to-end: val không chạy NMS, nên `iou` không có tác dụng. `conf` mặc định khi val OBB là 0,01.
+- P/R của `results.summary()` được đọc tại **một ngưỡng confidence chung** làm F1 trung bình của mọi lớp cao nhất. **Đã chốt (2026-12-09): bảng (A) báo P/R tại ngưỡng confidence riêng của ship** (ngưỡng làm F1 của riêng lớp ship cao nhất), cho mọi dòng E0–E3. Ngưỡng này được chọn trên val nên P/R hơi lạc quan; chỉ dùng để so sánh model, không phải ngưỡng triển khai. Code tính ở mục 6 notebook 03.
+- E0 lớp ship (max_det 1000): v1.0 AP50 0,955 / AP50-95 0,620; v1.5 AP50 0,890 / AP50-95 0,571. Precision trên v1.5 cao hơn, recall thấp hơn, đúng như dự đoán về nhãn thiếu. Số đầy đủ ở `results/tables/03_e0_ship_harbor.csv`.
+- Val v1.5 có 73.504 `small vehicle` (v1.0: 10.579), nên các tile đông vật thể chủ yếu là bãi xe.
+- Tile P1288 (Bước 2): hộp ship nằm sát mép trên, bị cắt gọn (29,7 × 18 px). Không phải lỗi.
+
 ## Dữ liệu trên Drive và Colab
 
 | Gì | Drive (`MyDrive/orbitship/`) | Colab cục bộ (`/content/datasets/`) |
