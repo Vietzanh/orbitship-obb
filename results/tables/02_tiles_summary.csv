@@ -1,0 +1,9 @@
+,train,val
+ảnh gốc,1411,458
+tile (tổng),15749,5297
+tile có ship/harbor,2863,983
+tile nền (tổng),12886,4314
+tile nền giữ lại,429,4314
+tile trong dataset,3292,5297
+ship (tính cả trùng do overlap),67098,21784
+harbor (tính cả trùng do overlap),11357,4185

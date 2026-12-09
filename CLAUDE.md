@@ -4,7 +4,7 @@ Hướng dẫn cho Claude Code khi làm việc trong repo này. Trả lời ngư
 
 ## Project
 
-**OrbitShip**: phát hiện tàu từ ảnh vệ tinh quang học bằng Ultralytics **YOLO26-OBB** trên **DOTA v1.0**, rồi chứng minh mô hình đủ nhẹ để chạy on-board (nén INT8, đo độ trễ CPU, tính băng thông downlink tiết kiệm). Đây là project chuẩn bị phỏng vấn thực tập VinSPACE.
+**OrbitShip**: phát hiện tàu từ ảnh vệ tinh quang học bằng Ultralytics **YOLO26-OBB** trên **DOTA v1.5**, rồi chứng minh mô hình đủ nhẹ để chạy on-board (nén INT8, đo độ trễ CPU, tính băng thông downlink tiết kiệm). Đây là project chuẩn bị phỏng vấn thực tập VinSPACE.
 
 **Nguồn sự thật:** `OrbitShip - Phân tích và hướng dẫn thực hiện.md`. Thiết kế thí nghiệm ở §7, benchmark ở §8, lộ trình từng bước ở §9. Đọc mục liên quan trước khi làm một bước.
 
@@ -17,8 +17,8 @@ Hướng dẫn cho Claude Code khi làm việc trong repo này. Trả lời ngư
 ## Bố cục repo
 
 ```
-configs/      # yaml dataset (ship_harbor.yaml, ...)
-notebooks/    # notebook Colab, đặt tên theo bước: 00_setup.ipynb, 01_explore.ipynb, ...
+configs/      # yaml dataset: ship_v15.yaml, e0_val_v15.yaml, e0_val_v10.yaml (đường dẫn Colab cục bộ)
+notebooks/    # notebook Colab theo bước: 00_setup, 01_explore, 02_split_filter, ...  (commit kèm output)
 scripts/      # script đánh số theo bước: 01_stats.py, 02_split_filter.py, ...
 demo/         # app Gradio
 results/
@@ -41,16 +41,24 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - **Thư viện thay đổi nhanh.** Trước khi dùng tham số export/train/val, đối chiếu với phiên bản `ultralytics` đang cài (docs hoặc source), không dựa vào trí nhớ. Khi gặp lỗi, hỏi phiên bản.
 - Đề xuất commit sau mỗi bước chạy được; chỉ commit khi người dùng đồng ý.
 
+## Quy trình notebook (Colab ↔ repo)
+
+- Claude **không chạy được Colab**. Mỗi bước: Claude viết notebook → người dùng chạy trên Colab → tải notebook (có output) và các file kết quả về **thư mục gốc repo** → Claude chuyển vào đúng chỗ (`notebooks/`, `results/tables/`, `results/figures/`, `configs/`) rồi đọc output để phân tích.
+- Sinh notebook bằng một script Python nhỏ trong scratchpad (tránh lỗi escape JSON), rồi kiểm tra cú pháp mọi ô code bằng `ast.parse`. Khi thêm ô vào notebook đã chạy, **giữ nguyên output cũ**.
+- Mọi notebook: mount Drive, `PROJECT = /content/drive/MyDrive/orbitship`, ghim `ultralytics==8.4.230`, ghi bảng vào `results/tables/` và hình vào `results/figures/` trên Drive.
+- Đặt tên file kết quả theo số bước: `01_*.csv`, `02_*.jpg`, …
+- Biểu đồ: theo skill dataviz (một chuỗi: `#257de0`; hai chuỗi: thêm `#f47230`, kèm chú thích và nhãn trực tiếp).
+
 ## Quy ước kỹ thuật cần giữ
 
 **Dữ liệu**
-- Trong `DOTAv1.yaml`, `ship` = index **1** và `harbor` = index **7**. Dataset chuyên biệt đổi lại thành `ship` = 0 và `harbor` = 1.
-- Cắt tile 1024, gap 200, tỉ lệ 1.0. Tập train giữ thêm tile không có tàu bằng khoảng 15% số tile có tàu; **tập val giữ toàn bộ tile**.
+- Trong `DOTAv1.yaml` và `DOTAv1.5.yaml`, `ship` = index **1**, `harbor` = index **7** (v1.5 thêm `container crane` = 15; 15 lớp đầu trùng thứ tự v1.0). Dataset chuyên biệt đổi lại thành `ship` = 0 và `harbor` = 1.
+- Cắt tile 1024, gap 200, tỉ lệ 1.0 bằng `ultralytics.data.split_dota.split_images_and_labels`. Tập train giữ thêm tile nền (không có ship/harbor) bằng 15% số tile dương, chọn ngẫu nhiên seed 0; **tập val giữ toàn bộ tile**.
 - Tập test của DOTA không có nhãn công khai, nên **đánh giá trên val, ở mức tile**. Luôn ghi rõ điều này.
 - E0 (pretrained 15 lớp) phải đánh giá trên tập val đã cắt **đủ 15 lớp**, không dùng tập đã lọc.
 
 **Huấn luyện**
-- `imgsz=1024` (không giảm xuống 640), `seed=0`. Augmentation cho phép xoay mọi góc (`degrees=180`) và lật dọc/ngang.
+- `imgsz=1024` (không giảm xuống 640), `seed=0`. Augmentation phải đặt **tường minh** (mặc định Ultralytics tắt xoay và lật dọc): `degrees=180`, `flipud=0.5`, `fliplr=0.5`. `scale`: đề xuất 0.9 như model pretrained, **chưa chốt**, hỏi người dùng ở Bước 4.
 - Khoảng 80 epoch, `patience=20`. `project` trỏ vào Drive và resume được khi Colab ngắt.
 
 **Export và benchmark**
@@ -82,7 +90,7 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 
 ## Đã xác minh ở Bước 1 (dữ liệu DOTA v1.0 của Ultralytics)
 
-- `DOTAv1.yaml` trong gói: `train: images/train`, `val: images/val`. Zip 1,99 GB, lưu tại `MyDrive/orbitship/data/DOTAv1.zip`, giải nén ra `/content/datasets/DOTAv1`.
+- `DOTAv1.yaml` trong gói: `train: images/train`, `val: images/val`. Zip 1,99 GB, lưu tại `MyDrive/orbitship/data/DOTAv1.zip`, giải nén ra `/content/datasets/DOTAv1` (notebook 01) hoặc `/content/datasets/dota10/DOTAv1` (từ notebook 02).
 - Ảnh là `.jpg` (train 1.411, val 458, test 937). Nhãn YOLO-OBB chuẩn hóa [0, 1] ở `labels/{train,val}`. Nhãn gốc DOTA (có dòng `gsd:` và cờ `difficult`) ở `labels/{train,val}_original`.
 - Ship: 28.068 (train) và 8.960 (val), là lớp đông nhất. Cạnh dài trung vị khoảng 42 px; **không có tàu dưới 10 px** (v1.0 không gán nhãn vật thể rất nhỏ); dưới 20 px chỉ có 3,7% (train) và 0,7% (val). Tỉ lệ dài/rộng trung vị 2,8.
 - Phân bố tàu rất lệch: 23% số ảnh có tàu; một ảnh val chứa 1.315/8.960 tàu (~15%).
@@ -92,8 +100,32 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - DOTA v1.5 (`DOTAv1.5.yaml`): cùng 1.411/458 ảnh, 16 lớp (thêm `container crane`), ship vẫn = 1. Ship: 32.973 (train) và 10.765 (val). Tàu dưới 20 px ở val tăng từ 59 lên 456; dưới 10 px chỉ 47. Zip ở `MyDrive/orbitship/data/DOTAv1.5.zip`, giải nén ra `/content/datasets/dota15/DOTAv1.5`.
 - Đối chiếu từng tàu (val): v1.5 có 1.766 tàu mới, chỉ bỏ 9 tàu của v1.0. **v1.0 bỏ sót khoảng 15% tàu 20–60 px.** Nhãn v1.5 cũng có nhiễu (P0801: có thể là ô tô bị gán `ship`).
 
+## Đã xác minh ở Bước 2 (cắt tile, 2026-12-09)
+
+- 15 lớp đầu của v1.5 trùng v1.0; val v1.0 và v1.5 ra **cùng 5.297 tile**.
+- Train v1.5: 15.749 tile từ 1.411 ảnh; 2.863 tile dương, 12.886 tile nền, giữ 429 → `ship_v15/train` = 3.292 tile. Val: 5.297 tile (983 có ship/harbor).
+- Số ship sau cắt tile **tính cả bản trùng do overlap**: 67.098 (train), 21.784 (val v1.5), 18.537 (val v1.0), khoảng gấp 2 số tàu trên ảnh gốc. Metric ở mức tile đếm trùng; `n` theo kích thước phải lấy từ chính lần đánh giá.
+- `tar` 2,21 GB; cắt tile mất khoảng 5 phút trên Colab.
+
+## Dữ liệu trên Drive và Colab
+
+| Gì | Drive (`MyDrive/orbitship/`) | Colab cục bộ (`/content/datasets/`) |
+|---|---|---|
+| DOTA v1.0 / v1.5 gốc | `data/DOTAv1.zip`, `data/DOTAv1.5.zip` | `dota10/DOTAv1`, `dota15/DOTAv1.5` |
+| Tile đã cắt (Bước 2) | `data/obb_tiles_v15.tar` | `obb/{ship_v15, e0_val_v15, e0_val_v10}` |
+| Yaml dataset | `configs/*.yaml` | (đường dẫn trong yaml trỏ vào `/content/datasets/obb/...`) |
+| Runs (train/val) | `runs/` | — |
+
+- Ba dataset ở `obb/` dùng chung ảnh tile qua **hard link** (v1.0 và v1.5 cùng ảnh, cùng cửa sổ cắt). `tar` giữ hard link. Notebook sau Bước 2 chỉ cần `tar -xf obb_tiles_v15.tar -C /content/datasets`.
+- Tên tile `{ảnh}__1024__{x}___{y}.jpg`, với `(x, y)` là góc trên trái trong ảnh gốc (dùng lại ở Bước 7).
+- Công cụ cắt tile: tile nền vẫn có ảnh nhưng **không có file nhãn**; giữ vật thể khi IoF ≥ 0,7 và cắt gọn tọa độ vào tile; ảnh nhỏ hơn 1024 giữ nguyên kích thước (không pad).
+- `ship_v15`: train = tile dương + 15% tile nền; val = toàn bộ tile. E0 dataset: `train` trong yaml trỏ tạm vào `images/val` (Ultralytics bắt buộc có khóa `train`).
+
 ## Rủi ro đã biết (ghi vào README)
 
 - Trọng số pretrained YOLO-OBB đã train trên DOTAv1. `train_args` ghi `DOTAv1.yaml` (không phải bản trainval), nên nhiều khả năng **không** train trên val. Nhưng file yaml nằm trên máy của người train và có thể đã bị sửa, nên chưa chắc chắn. Nếu val đã bị học, E0/E1/E2 trên val sẽ cao hơn thực tế; E3 (HRSC2016) hoặc nộp kết quả lên server test DOTA là cách kiểm chứng độc lập.
 - Giấy phép: DOTA chỉ dùng cho học thuật; Ultralytics theo AGPL-3.0.
 - Domain gap (ảnh Google Earth vs cảm biến thật); Sentinel-2 (GSD 10 m) quá thô cho tàu nhỏ.
+- DOTA (kể cả v1.5) gần như không có tàu dưới 10 px, và chủ yếu là du thuyền: model không phù hợp cho tàu cá nhỏ ở GSD ≥ 1 m.
+- Nhiễu nhãn: thuyền nhỏ bị thiếu nhãn (v1.0 bỏ sót ~15% tàu 20–60 px); tàu trên cạn vẫn gán `ship`; vài nhãn v1.5 đáng ngờ.
+- Tập val bị vài ảnh bến đông chi phối (một ảnh ~15% số tàu val).

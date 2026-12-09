@@ -1,0 +1,5 @@
+dataset,split,tile,tile có nhãn,ship,harbor
+ship_v15,train,3292,2863,67098,11357
+ship_v15,val,5297,983,21784,4185
+e0_val_v15,val,5297,3411,21784,4185
+e0_val_v10,val,5297,3066,18537,4167

@@ -1,0 +1,7 @@
+# DOTA v1.5, tile 1024 gap 200; train: tile có ship/harbor + 15% tile nền (seed 0); val: toàn bộ tile
+path: /content/datasets/obb/ship_v15
+train: images/train
+val: images/val
+names:
+  0: ship
+  1: harbor
