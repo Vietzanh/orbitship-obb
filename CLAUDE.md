@@ -58,7 +58,7 @@ Giữ đúng bố cục này. Không commit dữ liệu, trọng số (`*.pt`, `
 - E0 (pretrained 15 lớp) phải đánh giá trên tập val đã cắt **đủ 15 lớp**, không dùng tập đã lọc.
 
 **Huấn luyện**
-- `imgsz=1024` (không giảm xuống 640), `seed=0`. Augmentation phải đặt **tường minh** (mặc định Ultralytics tắt xoay và lật dọc): `degrees=180`, `flipud=0.5`, `fliplr=0.5`. `scale`: đề xuất 0.9 như model pretrained, **chưa chốt**, hỏi người dùng ở Bước 4.
+- `imgsz=1024` (không giảm xuống 640), `seed=0`. Augmentation phải đặt **tường minh** (mặc định Ultralytics tắt xoay và lật dọc): `degrees=180`, `flipud=0.5`, `fliplr=0.5`. `scale=0.9` như model pretrained (**chốt 2026-12-09**). `batch`: E1 (n) = 16, E2 (s) = 8; nếu OOM thì giảm một nửa và ghi lại. `max_det=1000` cả khi train.
 - Khoảng 80 epoch, `patience=20`. `project` trỏ vào Drive và resume được khi Colab ngắt.
 
 **Export và benchmark**

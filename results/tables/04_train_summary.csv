@@ -1,0 +1,2 @@
+thí nghiệm,model,batch,số epoch đã chạy,epoch tốt nhất,mAP50 val (best),mAP50-95 val (best),thời gian train (giờ),optimizer,scale,degrees,flipud,max_det,best.pt (MB)
+E1,yolo26n-obb.pt,16,80,68,0.8864,0.533,5.71,AdamW,0.9,180,0.5,1000,5.7
