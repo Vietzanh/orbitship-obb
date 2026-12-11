@@ -1,0 +1,25 @@
+﻿id;ảnh gốc;x (ảnh gốc);y (ảnh gốc);cạnh dài (px);nhóm (máy gán);chọn;nguyên nhân;tile
+FN01;P0897;1921;855;16,2;điểm dưới ngưỡng;;;P0897__1024__1307___824
+FN02;P2256;388;438;7,2;không thấy;;Có nhiều tàu thật nhưng các tàu quá nhỏ nên model không phát hiện ra.;P2256__1024__0___0
+FN03;P0949;2378;266;19,2;điểm dưới ngưỡng;;;P0949__1024__1989___0
+FN04;P2059;332;1707;16,3;không thấy;;Trên 1 tàu to đã được model detect đúng, có nhiều vật thể trong giống tàu nhỏ nhưng mắt người cũng không chắc có phải là tàu nhỏ hay không. Nếu đúng là tàu thì model không detect có thể do tàu quá nhỏ, hoặc model đã detect đúng hộp của tàu to bao quanh các tàu nhỏ nên nó không để ý các tàu nhỏ bên trong tàu to nữa, về ý thứ 2 tôi không chắc chắn về cách hoạt động của model.;P2059__1024__0___824
+FN05;P0411;528;378;10,8;không thấy;;;P0411__1024__0___62
+FN06;P0128;509;702;17,8;hộp lệch;;;P0128__1024__0___0
+FN07;P0897;1947;797;18;điểm dưới ngưỡng;;;P0897__1024__1307___0
+FN08;P1273;4554;1531;19,1;không thấy;;;P1273__1024__4120___824
+FN09;P0964;1035;364;54,1;điểm dưới ngưỡng;;;P0964__1024__824___0
+FN10;P1029;1800;548;25,6;điểm dưới ngưỡng;;;P1029__1024__1598___0
+FN11;P1075;1088;2779;30,4;hộp lệch;;;P1075__1024__824___2446
+FN12;P2726;1389;643;32,5;điểm dưới ngưỡng;;;P2726__1024__824___0
+FN13;P1029;2052;366;22;không thấy;;;P1029__1024__1598___0
+FN14;P2771;978;583;34,9;điểm dưới ngưỡng;;;P2771__1024__824___0
+FN15;P1266;3086;668;38,1;không thấy;;;P1266__1024__2976___0
+FN16;P2726;1714;910;55,2;điểm dưới ngưỡng;;;P2726__1024__824___0
+FN17;P0801;2440;1445;132;điểm dưới ngưỡng;;;P0801__1024__2400___686
+FN18;P2789;1266;796;148,5;không thấy;;;P2789__1024__824___0
+FN19;P1738;694;697;71,1;điểm dưới ngưỡng;;;P1738__1024__0___0
+FN20;P2330;4743;665;100,8;điểm dưới ngưỡng;;Ảnh gần như chỉ là 1 màu xám, mắt người cũng không phân biệt được có tàu hay không;P2330__1024__4120___0
+FN21;P1738;1088;1501;64,4;điểm dưới ngưỡng;;Có thể do ảnh quá tối và quá mờ;P1738__1024__824___824
+FN22;P2789;2833;2250;157,3;không thấy;;Có thể do người gán nhãn gán nhãn sai, hoặc đây là một loại tàu chuyên dụng nào đó và có hình dáng không giống tàu bình thường ta hay thấy.;P2789__1024__2472___1648
+FN23;P0801;3088;1424;129,1;điểm dưới ngưỡng;;;P0801__1024__2400___686
+FN24;P0128;1058;1364;280,4;hộp lệch;;;P0128__1024__633___994

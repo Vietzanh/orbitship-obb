@@ -1,0 +1,25 @@
+﻿id;ảnh gốc;x (ảnh gốc);y (ảnh gốc);cạnh dài (px);nhóm (máy gán);conf;kiểu chọn;chọn;nguyên nhân;tile
+FP01;P0262;455;817;51,2;nền;0,887;confidence cao nhất;;Có thể đây là tàu thật nhưng người gán nhãn gán thiếu vì tàu này có hình vuông, không giống hình dạng các tàu khác.;P0262__1024__0___0
+FP02;P0128;1104;1418;136;lệch hộp;0,883;confidence cao nhất;;;P0128__1024__633___994
+FP03;P0897;719;3407;68,1;nền;0,876;confidence cao nhất;;;P0897__1024__0___3296
+FP04;P0128;563;1103;148,1;nền;0,873;confidence cao nhất;;;P0128__1024__0___994
+FP05;P0897;541;3993;45,9;nền;0,866;confidence cao nhất;;;P0897__1024__0___3296
+FP06;P0864;1288;1000;50,7;nền;0,865;confidence cao nhất;;;P0864__1024__824___0
+FP07;P0801;1352;568;93,5;nền;0,864;confidence cao nhất;;;P0801__1024__824___0
+FP08;P1275;2006;3176;71,2;nền;0,857;confidence cao nhất;;;P1275__1024__1648___2472
+FP09;P0864;1690;1002;44,6;nền;0,857;confidence cao nhất;;;P0864__1024__1648___0
+FP10;P0887;1687;307;45,1;nền;0,856;confidence cao nhất;;;P0887__1024__1072___0
+FP11;P0053;827;1187;109,7;nền;0,855;confidence cao nhất;;Do người gán nhãn bỏ sót, vì các tàu xung quanh có hình dáng và kích thước tương tự nhưng đều được gán nhãn và được model detect.;P0053__1024__0___397
+FP12;P0838;343;1530;118,8;nền;0,853;confidence cao nhất;;;P0838__1024__282___641
+FP13;P1273;3137;3332;16,3;lệch hộp;0,652;ngẫu nhiên;;;P1273__1024__2472___2472
+FP14;P1384;1975;2362;21,6;nền;0,537;ngẫu nhiên;;;P1384__1024__1648___1648
+FP15;P0838;448;1378;30,9;nền;0,552;ngẫu nhiên;;;P0838__1024__0___641
+FP16;P1809;2609;2407;26,3;nền;0,54;ngẫu nhiên;;Model nhầm sơn trắng trên mạt đường có hình thoi gần giống tàu.;P1809__1024__2472___1648
+FP17;P0945;396;1013;32,6;nền;0,615;ngẫu nhiên;;;P0945__1024__0___0
+FP18;P0706;339;731;49,1;lệch hộp;0,68;ngẫu nhiên;;;P0706__1024__0___158
+FP19;P1332;2493;2020;15,7;nền;0,616;ngẫu nhiên;;Có vẻ thật sự có tàu, nhưng ảnh xám và mờ, chỉ có bóng mờ của tàu nên người gán nhãn có thể bỏ sót.;P1332__1024__1648___1648
+FP20;P1095;5357;1981;53,1;nền;0,777;ngẫu nhiên;;;P1095__1024__4417___1154
+FP21;P0763;707;655;27,8;nền;0,507;ngẫu nhiên;;Đúng là tàu thật nhưng tàu nhỏ, có thể người gán nhãn vô ý bỏ sót hoặc cố tình không gán nhãn tàu nhỏ.;P0763__1024__0___0
+FP22;P0706;48;472;51,8;lệch hộp;0,804;ngẫu nhiên;;;P0706__1024__0___158
+FP23;P0262;921;131;33,9;nền;0,798;ngẫu nhiên;;;P0262__1024__824___0
+FP24;P0858;1474;1456;29,5;nền;0,718;ngẫu nhiên;;;P0858__1024__1360___441
